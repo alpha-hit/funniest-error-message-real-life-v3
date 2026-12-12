@@ -54,12 +54,17 @@ Candidate C (REJECTED — charming image, weak punchline):
 
 The shipped line is assembled from named values below so the countable
 details are visible, then gated (exactly one line, under 200 characters,
-the required beats present, the tired tropes and the round-2 line's own
-beats absent) before it is written.
+opening with a fake error code, the required beats present, the tired tropes
+and the round-2 line's own beats absent) before it is written.
 """
 
 import os
 from pathlib import Path
+
+# The entry must read as an error: a fake error code, one specific
+# real-life failure, a sting in the tail. The gate enforces the code.
+ERROR_PREFIX = "ERROR:"
+MAX_CHARS = 200
 
 # The evidence: the coffee the card judged, and the subscription it ignored.
 COFFEE_PRICE = 4
@@ -95,10 +100,11 @@ BANNED_TROPES = (
 
 def gate(line: str) -> None:
     """Refuse to ship a line that drifted from the brief: exactly one
-    line, under 200 characters, the load-bearing beats present, and none
-    of the banned tired tropes in it."""
+    line, under 200 characters, opening with a fake error code, the
+    load-bearing beats present, and none of the banned tired tropes in it."""
     assert "\n" not in line, "entry must be a single line"
-    assert len(line) < 200, f"entry is {len(line)} characters"
+    assert line.startswith(ERROR_PREFIX), "entry must open with an error code"
+    assert len(line) < MAX_CHARS, f"entry is {len(line)} characters"
     words = line.split()
     assert 10 <= len(words) <= 30, f"entry is {len(words)} words"
     for token in (
